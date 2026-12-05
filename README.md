@@ -12,6 +12,8 @@ A web app for managing laboratory equipment loans.
 | --- | --- |
 | `index.html` | Web app interface |
 | `README.md` | Project overview and demo link |
+| [Smart contract](contracts/LabEquipmentLoan.sol) | Solidity source code |
+
 
 ## How to Try It
 
