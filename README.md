@@ -14,6 +14,8 @@ A web app for managing laboratory equipment loans.
 | `README.md` | Project overview and demo link |
 | [Smart contract](contracts/LabEquipmentLoan.sol) | Solidity source code |
 
+**Network:** Sepolia  
+**Contract:** [View on Sepolia Etherscan](https://sepolia.etherscan.io/address/0xf2b8612c0d9c1AA0B070E128b00BF021a9FfebAf)
 
 ## How to Try It
 
