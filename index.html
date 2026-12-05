@@ -1,61 +1,222 @@
 <!doctype html>
-<html lang="mn">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Лабораторийн зээл</title>
+  <title>Lab Equipment Loans</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #eef2f8;
-      color: #17243b;
-      font: 16px/1.5 system-ui, sans-serif;
+  :root {
+    color-scheme: light;
+    --ink: #17243b;
+    --muted: #506078;
+    --line: #dce5ef;
+    --surface: #ffffff;
+    --accent: #185e55;
+    --accent-hover: #11493f;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+      radial-gradient(ellipse at 92% 0%, #d7eee8 0%, transparent 36%),
+      #f2f5fa;
+    color: var(--ink);
+    font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+    gap: 20px;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+
+  header {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 24px;
+    padding: clamp(24px, 5vw, 52px);
+    border-radius: 24px;
+    background:
+      radial-gradient(ellipse at 94% 0%, #23685e 0%, transparent 56%),
+      #14263a;
+    color: #fff;
+    box-shadow: 0 16px 35px #14263a20;
+  }
+
+  h1, h2, p { margin: 0; }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -.05em;
+  }
+
+  header p {
+    color: #d6e5ec;
+    font-size: .9rem;
+  }
+
+  header a {
+    color: #b6f1dc;
+    text-underline-offset: 4px;
+  }
+
+  #connect {
+    grid-column: 2;
+    grid-row: 1;
+    background: #b6f1dc;
+    color: #12392e;
+  }
+
+  #connect:hover:not(:disabled) { background: #d1ffed; }
+
+  #account {
+    grid-column: 2;
+    justify-self: end;
+    overflow-wrap: anywhere;
+  }
+
+  section {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: 0 6px 20px #14263a07;
+  }
+
+  section:has(#add) { grid-column: 1; grid-row: 2 / span 2; align-self: start; }
+  section:has(#equipment), section:has(#loans) { grid-column: 2; }
+
+  h2 {
+    margin-bottom: 14px;
+    font-size: 1.22rem;
+    letter-spacing: -.025em;
+  }
+
+  label { color: var(--muted); font-size: .9rem; font-weight: 600; }
+
+  input, button { font: inherit; }
+
+  input {
+    width: 100%;
+    margin: 6px 0 12px;
+    padding: 11px 12px;
+    border: 1px solid #aebdd0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: var(--ink);
+  }
+
+  button {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) { background: var(--accent-hover); }
+  button:disabled { opacity: .48; cursor: default; }
+
+  :is(button, input, a):focus-visible {
+    outline: 3px solid #429f88;
+    outline-offset: 3px;
+  }
+
+  #add button { width: 100%; }
+
+  #refresh {
+    border: 1px solid #cfe0e7;
+    background: #edf5f6;
+    color: #234b50;
+  }
+
+  #refresh:hover:not(:disabled) { background: #deeeee; }
+
+  ul {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f7fafc;
+    overflow-wrap: anywhere;
+  }
+
+  li button { margin: 5px 0 2px 6px; }
+
+  #message {
+    grid-column: 1 / -1;
+    padding: 13px 16px;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: #e3f2ee;
+    overflow-wrap: anywhere;
+  }
+
+  #message:empty { display: none; }
+
+  @media (max-width: 700px) {
+    main { grid-template-columns: 1fr; padding: 20px 14px; gap: 14px; }
+    header { grid-template-columns: 1fr; }
+    header, section { padding: 20px; }
+
+    section:has(#add),
+    section:has(#equipment),
+    section:has(#loans),
+    #connect,
+    #account {
+      grid-column: 1;
+      grid-row: auto;
+      justify-self: stretch;
     }
-    main { max-width: 960px; margin: auto; padding: 28px 16px; }
-    header, section { border-radius: 16px; padding: 22px; }
-    header { background: #142547; color: white; }
-    section { background: white; border: 1px solid #dce4ef; margin-top: 16px; }
-    h1, h2 { margin: 0 0 12px; }
-    h2 { font-size: 1.15rem; }
-    p { margin: 8px 0; }
-    button, input { font: inherit; padding: 9px 12px; border-radius: 8px; }
-    button { border: 0; background: #2456b8; color: white; cursor: pointer; }
-    button:disabled { opacity: .5; cursor: default; }
-    input { border: 1px solid #aebbd0; width: min(100%, 290px); }
-    button, input { margin-top: 6px; }
-    ul { padding-left: 22px; }
-    li { margin: 8px 0; overflow-wrap: anywhere; }
-    header a { color: #bdd8ff; }
-    #message { min-height: 1.5em; overflow-wrap: anywhere; }
-  </style>
+  }
+</style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Лабораторийн тоног төхөөрөмжийн зээл</h1>
-    <p>Sepolia testnet · <a id="explorer">Contract-ийг Etherscan дээр харах</a></p>
-    <button id="connect">MetaMask холбох</button>
-    <p id="account">Wallet холбоогүй</p>
+    <h1>Lab Equipment Loans</h1>
+    <p>Sepolia testnet · <a id="explorer">View contract on Etherscan</a></p>
+    <button id="connect">Connect MetaMask</button>
+    <p id="account">Wallet disconnected</p>
   </header>
 
   <section>
-    <h2>Төхөөрөмж бүртгэх</h2>
+    <h2>Register Equipment</h2>
     <form id="add">
-      <label for="name">Төхөөрөмжийн нэр</label><br>
-      <input id="name" required placeholder="Жишээ нь Multimeter">
-      <button data-role="manager">Бүртгэх</button>
+      <label for="name">Equipment name</label><br>
+      <input id="name" required placeholder="e.g. Multimeter">
+      <button data-role="manager">Register</button>
     </form>
   </section>
 
   <section>
-    <h2>Төхөөрөмжийн жагсаалт</h2>
-    <button id="refresh">Жагсаалт шинэчлэх</button>
+    <h2>Equipment</h2>
+    <button id="refresh">Refresh Lists</button>
     <ul id="equipment"></ul>
   </section>
 
   <section>
-    <h2>Зээлийн хүсэлтүүд</h2>
+    <h2>Loan Requests</h2>
     <ul id="loans"></ul>
   </section>
 
@@ -83,7 +244,7 @@
   const byId = (id) => document.getElementById(id);
   const publicProvider = new JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com", 11155111);
   const reader = new Contract(address, abi, publicProvider);
-  const statusNames = ["Хүсэлт гаргасан", "Баталсан", "Зээлдүүлсэн", "Буцаасан", "Цуцалсан"];
+  const statusNames = ["Requested", "Approved", "Borrowed", "Returned", "Cancelled"];
   let wallet = "";
   let manager = "";
   let busy = false;
@@ -104,8 +265,8 @@
   function showWallet(accounts = []) {
     wallet = accounts[0]?.toLowerCase() || "";
     byId("account").textContent = wallet
-      ? `${wallet.slice(0, 6)}…${wallet.slice(-4)} · ${wallet === manager ? "Ажилтан" : "Хэрэглэгч"}`
-      : "Wallet холбоогүй";
+      ? `${wallet.slice(0, 6)}…${wallet.slice(-4)} · ${wallet === manager ? "Lab Manager" : "Borrower"}`
+      : "Wallet disconnected";
     updateButtons();
   }
 
@@ -117,7 +278,7 @@
       await action();
     } catch (error) {
       byId("message").textContent =
-        error.reason || error.shortMessage || error.message || "Үйлдэл амжилтгүй боллоо.";
+        error.reason || error.shortMessage || error.message || "The action failed.";
     } finally {
       busy = false;
       updateButtons();
@@ -136,19 +297,20 @@
 
   async function send(method, ...args) {
     await run(async () => {
-      byId("message").textContent = "MetaMask дээр гүйлгээг баталгаажуулна уу.";
+      byId("message").textContent = "Confirm the transaction in MetaMask.";
       await ensureSepolia();
       const provider = new BrowserProvider(window.ethereum);
       const signer = await provider.getSigner(wallet);
       const writer = new Contract(address, abi, signer);
       const tx = await writer[method](...args);
-      byId("message").textContent = "Sepolia дээр гүйлгээ батлагдахыг хүлээж байна…";
+      byId("message").textContent = "Waiting for Sepolia to confirm the transaction…";
       await tx.wait();
-      byId("message").textContent = "Гүйлгээ батлагдлаа.";
+      byId("message").textContent = "Transaction confirmed.";
       try {
         await refresh();
       } catch {
-        byId("message").textContent = "Гүйлгээ батлагдсан. Жагсаалт шинэчлэх товчийг дахин дараарай.";
+        byId("message").textContent =
+          "Transaction confirmed. Click Refresh Lists to load the updated data.";
       }
     });
   }
@@ -172,40 +334,40 @@
 
     if (equipmentCount === 0n) {
       equipment.append(Object.assign(document.createElement("li"), {
-        textContent: "Төхөөрөмж хараахан бүртгээгүй."
+        textContent: "No equipment has been registered yet."
       }));
     }
     for (let id = equipmentCount; id > 0n && id > equipmentCount - 20n; id--) {
       const item = await reader.getEquipment(id);
       const row = document.createElement("li");
       row.textContent = `#${id} ${item.name} · ${
-        item.activeLoanId === 0n ? "Бэлэн" : `Нөөцөлсөн · хүсэлт #${item.activeLoanId}`
+        item.activeLoanId === 0n ? "Available" : `Reserved · Loan #${item.activeLoanId}`
       } `;
-      row.append(action("Зээлэх хүсэлт", "user", "requestLoan", id));
+      row.append(action("Request Loan", "user", "requestLoan", id));
       equipment.append(row);
     }
 
     if (loanCount === 0n) {
       loans.append(Object.assign(document.createElement("li"), {
-        textContent: "Хүсэлт хараахан үүсээгүй."
+        textContent: "No loan requests yet."
       }));
     }
     for (let id = loanCount; id > 0n && id > loanCount - 20n; id--) {
       const loan = await reader.getLoan(id);
       const status = Number(loan.status);
       const row = document.createElement("li");
-      row.textContent = `#${id} · Төхөөрөмж #${loan.equipmentId} · ${statusNames[status]} · ${
+      row.textContent = `#${id} · Equipment #${loan.equipmentId} · ${statusNames[status]} · ${
         loan.borrower.slice(0, 6)
       }…${loan.borrower.slice(-4)} `;
       if (status === 0) {
         row.append(
-          action("Батлах", "manager", "approveLoan", id),
+          action("Approve", "manager", "approveLoan", id),
           " ",
-          action("Цуцлах", "borrower", "cancelRequest", id, loan.borrower.toLowerCase())
+          action("Cancel Request", "borrower", "cancelRequest", id, loan.borrower.toLowerCase())
         );
       }
-      if (status === 1) row.append(action("Хүлээлгэн өгөх", "manager", "handOver", id));
-      if (status === 2) row.append(action("Буцааж авах", "manager", "confirmReturn", id));
+      if (status === 1) row.append(action("Hand Over", "manager", "handOver", id));
+      if (status === 2) row.append(action("Confirm Return", "manager", "confirmReturn", id));
       loans.append(row);
     }
 
@@ -216,13 +378,13 @@
 
   byId("connect").onclick = () => run(async () => {
     if (!window.ethereum) {
-      byId("message").textContent = "MetaMask суулгасан Chrome-оор энэ хуудсыг нээнэ үү.";
+      byId("message").textContent = "Open this page in a browser with MetaMask installed.";
       return;
     }
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
     await ensureSepolia();
     showWallet(accounts);
-    byId("message").textContent = "Sepolia wallet холбогдлоо.";
+    byId("message").textContent = "Wallet connected to Sepolia.";
     await refresh();
   });
 
