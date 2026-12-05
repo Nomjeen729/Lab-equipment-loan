@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторийн зээл</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #eef2f8;
+      color: #17243b;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    main { max-width: 960px; margin: auto; padding: 28px 16px; }
+    header, section { border-radius: 16px; padding: 22px; }
+    header { background: #142547; color: white; }
+    section { background: white; border: 1px solid #dce4ef; margin-top: 16px; }
+    h1, h2 { margin: 0 0 12px; }
+    h2 { font-size: 1.15rem; }
+    p { margin: 8px 0; }
+    button, input { font: inherit; padding: 9px 12px; border-radius: 8px; }
+    button { border: 0; background: #2456b8; color: white; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: default; }
+    input { border: 1px solid #aebbd0; width: min(100%, 290px); }
+    button, input { margin-top: 6px; }
+    ul { padding-left: 22px; }
+    li { margin: 8px 0; overflow-wrap: anywhere; }
+    header a { color: #bdd8ff; }
+    #message { min-height: 1.5em; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Лабораторийн тоног төхөөрөмжийн зээл</h1>
+    <p>Sepolia testnet · <a id="explorer">Contract-ийг Etherscan дээр харах</a></p>
+    <button id="connect">MetaMask холбох</button>
+    <p id="account">Wallet холбоогүй</p>
+  </header>
+
+  <section>
+    <h2>Төхөөрөмж бүртгэх</h2>
+    <form id="add">
+      <label for="name">Төхөөрөмжийн нэр</label><br>
+      <input id="name" required placeholder="Жишээ нь Multimeter">
+      <button data-role="manager">Бүртгэх</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Төхөөрөмжийн жагсаалт</h2>
+    <button id="refresh">Жагсаалт шинэчлэх</button>
+    <ul id="equipment"></ul>
+  </section>
+
+  <section>
+    <h2>Зээлийн хүсэлтүүд</h2>
+    <ul id="loans"></ul>
+  </section>
+
+  <p id="message" role="status" aria-live="polite"></p>
+</main>
+
+<script type="module">
+  import { BrowserProvider, Contract, JsonRpcProvider }
+    from "https://cdn.jsdelivr.net/npm/ethers@6.13.5/+esm";
+
+  const address = "0xf2b8612c0d9c1aa0b070e128b00bf021a9ffebaf";
+  const abi = [
+    "function manager() view returns (address)",
+    "function equipmentCount() view returns (uint256)",
+    "function loanCount() view returns (uint256)",
+    "function getEquipment(uint256) view returns (string name, uint256 activeLoanId)",
+    "function getLoan(uint256) view returns (uint256 equipmentId, address borrower, uint8 status)",
+    "function addEquipment(string) returns (uint256)",
+    "function requestLoan(uint256) returns (uint256)",
+    "function approveLoan(uint256)",
+    "function handOver(uint256)",
+    "function confirmReturn(uint256)",
+    "function cancelRequest(uint256)"
+  ];
+  const byId = (id) => document.getElementById(id);
+  const publicProvider = new JsonRpcProvider("https://ethereum-sepolia-rpc.publicnode.com", 11155111);
+  const reader = new Contract(address, abi, publicProvider);
+  const statusNames = ["Хүсэлт гаргасан", "Баталсан", "Зээлдүүлсэн", "Буцаасан", "Цуцалсан"];
+  let wallet = "";
+  let manager = "";
+  let busy = false;
+
+  byId("explorer").href = `https://sepolia.etherscan.io/address/${address}`;
+
+  function updateButtons() {
+    byId("connect").disabled = busy;
+    byId("refresh").disabled = busy;
+    for (const button of document.querySelectorAll("button[data-role]")) {
+      const role = button.dataset.role;
+      button.disabled = busy || !wallet ||
+        (role === "manager" && wallet !== manager) ||
+        (role === "borrower" && wallet !== button.dataset.borrower);
+    }
+  }
+
+  function showWallet(accounts = []) {
+    wallet = accounts[0]?.toLowerCase() || "";
+    byId("account").textContent = wallet
+      ? `${wallet.slice(0, 6)}…${wallet.slice(-4)} · ${wallet === manager ? "Ажилтан" : "Хэрэглэгч"}`
+      : "Wallet холбоогүй";
+    updateButtons();
+  }
+
+  async function run(action) {
+    if (busy) return;
+    busy = true;
+    updateButtons();
+    try {
+      await action();
+    } catch (error) {
+      byId("message").textContent =
+        error.reason || error.shortMessage || error.message || "Үйлдэл амжилтгүй боллоо.";
+    } finally {
+      busy = false;
+      updateButtons();
+    }
+  }
+
+  async function ensureSepolia() {
+    const chain = await window.ethereum.request({ method: "eth_chainId" });
+    if (chain !== "0xaa36a7") {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0xaa36a7" }]
+      });
+    }
+  }
+
+  async function send(method, ...args) {
+    await run(async () => {
+      byId("message").textContent = "MetaMask дээр гүйлгээг баталгаажуулна уу.";
+      await ensureSepolia();
+      const provider = new BrowserProvider(window.ethereum);
+      const signer = await provider.getSigner(wallet);
+      const writer = new Contract(address, abi, signer);
+      const tx = await writer[method](...args);
+      byId("message").textContent = "Sepolia дээр гүйлгээ батлагдахыг хүлээж байна…";
+      await tx.wait();
+      byId("message").textContent = "Гүйлгээ батлагдлаа.";
+      try {
+        await refresh();
+      } catch {
+        byId("message").textContent = "Гүйлгээ батлагдсан. Жагсаалт шинэчлэх товчийг дахин дараарай.";
+      }
+    });
+  }
+
+  function action(label, role, method, id, borrower = "") {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.dataset.role = role;
+    button.dataset.borrower = borrower;
+    button.onclick = () => send(method, id);
+    return button;
+  }
+
+  async function refresh() {
+    const [owner, equipmentCount, loanCount] = await Promise.all([
+      reader.manager(), reader.equipmentCount(), reader.loanCount()
+    ]);
+    manager = owner.toLowerCase();
+    const equipment = document.createDocumentFragment();
+    const loans = document.createDocumentFragment();
+
+    if (equipmentCount === 0n) {
+      equipment.append(Object.assign(document.createElement("li"), {
+        textContent: "Төхөөрөмж хараахан бүртгээгүй."
+      }));
+    }
+    for (let id = equipmentCount; id > 0n && id > equipmentCount - 20n; id--) {
+      const item = await reader.getEquipment(id);
+      const row = document.createElement("li");
+      row.textContent = `#${id} ${item.name} · ${
+        item.activeLoanId === 0n ? "Бэлэн" : `Нөөцөлсөн · хүсэлт #${item.activeLoanId}`
+      } `;
+      row.append(action("Зээлэх хүсэлт", "user", "requestLoan", id));
+      equipment.append(row);
+    }
+
+    if (loanCount === 0n) {
+      loans.append(Object.assign(document.createElement("li"), {
+        textContent: "Хүсэлт хараахан үүсээгүй."
+      }));
+    }
+    for (let id = loanCount; id > 0n && id > loanCount - 20n; id--) {
+      const loan = await reader.getLoan(id);
+      const status = Number(loan.status);
+      const row = document.createElement("li");
+      row.textContent = `#${id} · Төхөөрөмж #${loan.equipmentId} · ${statusNames[status]} · ${
+        loan.borrower.slice(0, 6)
+      }…${loan.borrower.slice(-4)} `;
+      if (status === 0) {
+        row.append(
+          action("Батлах", "manager", "approveLoan", id),
+          " ",
+          action("Цуцлах", "borrower", "cancelRequest", id, loan.borrower.toLowerCase())
+        );
+      }
+      if (status === 1) row.append(action("Хүлээлгэн өгөх", "manager", "handOver", id));
+      if (status === 2) row.append(action("Буцааж авах", "manager", "confirmReturn", id));
+      loans.append(row);
+    }
+
+    byId("equipment").replaceChildren(equipment);
+    byId("loans").replaceChildren(loans);
+    showWallet(wallet ? [wallet] : []);
+  }
+
+  byId("connect").onclick = () => run(async () => {
+    if (!window.ethereum) {
+      byId("message").textContent = "MetaMask суулгасан Chrome-оор энэ хуудсыг нээнэ үү.";
+      return;
+    }
+    const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    await ensureSepolia();
+    showWallet(accounts);
+    byId("message").textContent = "Sepolia wallet холбогдлоо.";
+    await refresh();
+  });
+
+  byId("add").onsubmit = (event) => {
+    event.preventDefault();
+    const name = byId("name").value.trim();
+    if (name) send("addEquipment", name);
+  };
+
+  byId("refresh").onclick = () => run(refresh);
+  window.ethereum?.on("accountsChanged", showWallet);
+  updateButtons();
+  run(refresh);
+</script>
+</body>
+</html>
